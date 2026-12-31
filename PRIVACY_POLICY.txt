@@ -1,0 +1,28 @@
+PRIVACY POLICY — COLOR TAP
+By DrKats Core Technologies
+Effective date: 1 January 2026
+
+Color Tap is provided by DrKats Core Technologies.
+
+INFORMATION AND ADVERTISING
+Color Tap uses Google AdMob to display advertising. Google and its advertising partners may collect or receive information such as the advertising ID, device identifiers, IP address, app interactions, diagnostics and other device data to provide, measure and improve ads, prevent fraud, and comply with applicable requirements. The data handled by Google is subject to Google's policies and the choices available through consent and device settings.
+
+DrKats Core Technologies does not directly collect personal information from players through the game. Game progress and best scores are stored locally on the device. This statement does not mean that third-party advertising providers collect no data.
+
+CONSENT AND CHOICES
+Where required, the app uses Google's User Messaging Platform (UMP) to request and manage advertising consent before requesting ads. You may also use your device settings to reset or limit the advertising ID, subject to your device and operating-system options.
+
+CHILDREN
+Color Tap is intended for a general audience aged 13 and older. It is not designed specifically for children under 13. Parents or guardians should supervise use by younger children.
+
+THIRD-PARTY SERVICES
+Google AdMob and Google UMP are third-party services. Their handling of data is described in Google's privacy documentation:
+https://policies.google.com/privacy
+
+SECURITY AND CONTACT
+We take reasonable steps in the app design to limit developer-side data collection. For privacy questions, contact: [INSERT YOUR SUPPORT EMAIL ADDRESS].
+
+CHANGES
+This policy may be updated when the app or applicable requirements change. The current effective date will be shown at the top of the policy.
+
+© 2026 DrKats Core Technologies. All rights reserved.
