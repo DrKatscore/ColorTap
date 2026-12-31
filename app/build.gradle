@@ -24,10 +24,10 @@ android {
         }
         release {
             // Replace these sample IDs with your own production AdMob IDs before release.
-            manifestPlaceholders = [admobAppId: 'ca-app-pub-3940256099942544~3347511713']
-            buildConfigField 'String', 'BANNER_AD_UNIT', '"ca-app-pub-3940256099942544/6300978111"'
-            buildConfigField 'String', 'INTERSTITIAL_AD_UNIT', '"ca-app-pub-3940256099942544/1033173712"'
-            buildConfigField 'String', 'REWARDED_AD_UNIT', '"ca-app-pub-3940256099942544/5224354917"'
+            manifestPlaceholders = [admobAppId: 'ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY']
+            buildConfigField 'String', 'BANNER_AD_UNIT', '"ca-app-pub-XXXXXXXXXXXXXXXX/BBBBBBBBBB"'
+            buildConfigField 'String', 'INTERSTITIAL_AD_UNIT', '"ca-app-pub-XXXXXXXXXXXXXXXX/IIIIIIIIII"'
+            buildConfigField 'String', 'REWARDED_AD_UNIT', '"ca-app-pub-XXXXXXXXXXXXXXXX/RRRRRRRRRR"'
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
