@@ -32,7 +32,7 @@ if(intros[n])special=intros[n];return{n,tier,c,t,target,shake,reverse,limit,poin
 const LEVELS=Array.from({length:100},(_,i)=>makeLevel(i+1));
 const $=id=>document.getElementById(id);const shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
 let level=1,score=0,time=45,running=false,timer=null,tapTimer=null,roundSeq=0,activeRound=null,streak=0,halfwayAwarded=false,gameOvers=0,sound=true,audio=null,lastInterstitial=0,continueAfterReward=false;
-let unlocked=Math.max(1,Math.min(100,Number(localStorage.getItem('ct_unlocked')||1))),best=Number(localStorage.getItem('ct_best')||0)),page=0;
+let unlocked=Math.max(1,Math.min(100,Number(localStorage.getItem('ct_unlocked')||1))),best=Number(localStorage.getItem('ct_best')||0),page=0;
 function beep(freq=500,dur=.075,type='sine'){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.1,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
 function show(which){['menu','intro','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==which))}
 function cfg(){return LEVELS[level-1]}
