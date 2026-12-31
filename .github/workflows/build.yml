@@ -27,8 +27,7 @@ jobs:
           files = {
               "logo.png.jpg": "app/src/main/assets/logo.png",
               "IMG-20261231-WA6156.jpg": "app/src/main/assets/splash.png",
-              "IMG-20261231-WA9483.jpg": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
-          }
+              }
           for source, destination in files.items():
               src = Path(source)
               if not src.is_file():
@@ -38,7 +37,36 @@ jobs:
               with Image.open(src) as im:
                   im.convert("RGBA").save(dst, format="PNG", optimize=True)
               print(f"Prepared {destination}")
+
+          # Build proper launcher icons at every legacy density. Android otherwise
+          # may fall back to its generic robot icon on some launchers/densities.
+          icon_source = Path("IMG-20261231-WA9483.jpg")
+          with Image.open(icon_source) as original:
+              icon = original.convert("RGBA")
+              side = min(icon.size)
+              left = (icon.width - side) // 2
+              top = (icon.height - side) // 2
+              icon = icon.crop((left, top, left + side, top + side))
+              for density, size in {
+                  "mipmap-mdpi": 48,
+                  "mipmap-hdpi": 72,
+                  "mipmap-xhdpi": 96,
+                  "mipmap-xxhdpi": 144,
+                  "mipmap-xxxhdpi": 192,
+              }.items():
+                  out = Path("app/src/main/res") / density / "ic_launcher.png"
+                  out.parent.mkdir(parents=True, exist_ok=True)
+                  icon.resize((size, size), Image.Resampling.LANCZOS).save(out, "PNG", optimize=True)
+                  print(f"Prepared {out}")
+
+              # Adaptive icon foreground is kept at full resolution; Android
+              # applies the circular/squircle mask for each device launcher.
+              fg = Path("app/src/main/res/drawable-nodpi/ic_launcher_foreground.png")
+              fg.parent.mkdir(parents=True, exist_ok=True)
+              icon.resize((432, 432), Image.Resampling.LANCZOS).save(fg, "PNG", optimize=True)
+              print(f"Prepared {fg}")
           PY
+      - name: Set up Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
