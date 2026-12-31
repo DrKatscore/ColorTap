@@ -15,6 +15,21 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Prepare original branding assets as PNG
+        run: |
+          python -m pip install --user Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          sources = {"logo.png.jpg": "app/src/main/assets/logo.png", "IMG-20261231-WA6156.jpg": "app/src/main/assets/splash.png", "IMG-20261231-WA9483.jpg": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"}
+          for source, target in sources.items():
+              src = Path(source)
+              if not src.is_file(): raise SystemExit(f"Required original image is missing: {source}")
+              dst = Path(target)
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              with Image.open(src) as image: image.convert("RGBA").save(dst, "PNG", optimize=True)
+              print(f"Prepared {target} from {source} without redesigning it")
+          PY
       - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
