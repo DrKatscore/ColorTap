@@ -1,11 +1,13 @@
 name: Build APK
+
 on:
   push:
     branches: [main]
   workflow_dispatch:
+
 permissions:
   contents: read
-  actions: write
+
 jobs:
   build:
     name: Build Color Tap APK
@@ -13,80 +15,24 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Set up Java
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
-      - name: Prepare branding images
-        run: |
-          python -m pip install --user Pillow
-          python - <<'PY'
-          from PIL import Image
-          from pathlib import Path
-          files = {
-              "logo.png.jpg": "app/src/main/assets/logo.png",
-              "IMG-20261231-WA6156.jpg": "app/src/main/assets/splash.png",
-              }
-          for source, destination in files.items():
-              src = Path(source)
-              if not src.is_file():
-                  raise SystemExit(f"Missing uploaded branding image: {source}")
-              dst = Path(destination)
-              dst.parent.mkdir(parents=True, exist_ok=True)
-              with Image.open(src) as im:
-                  im.convert("RGBA").save(dst, format="PNG", optimize=True)
-              print(f"Prepared {destination}")
-
-          # Build proper launcher icons at every legacy density. Android otherwise
-          # may fall back to its generic robot icon on some launchers/densities.
-          icon_source = Path("IMG-20261231-WA9483.jpg")
-          with Image.open(icon_source) as original:
-              icon = original.convert("RGBA")
-              side = min(icon.size)
-              left = (icon.width - side) // 2
-              top = (icon.height - side) // 2
-              icon = icon.crop((left, top, left + side, top + side))
-              for density, size in {
-                  "mipmap-mdpi": 48,
-                  "mipmap-hdpi": 72,
-                  "mipmap-xhdpi": 96,
-                  "mipmap-xxhdpi": 144,
-                  "mipmap-xxxhdpi": 192,
-              }.items():
-                  out = Path("app/src/main/res") / density / "ic_launcher.png"
-                  out.parent.mkdir(parents=True, exist_ok=True)
-                  resized = icon.resize((size, size), Image.Resampling.LANCZOS)
-                  resized.save(out, "PNG", optimize=True)
-                  round_out = out.with_name("ic_launcher_round.png")
-                  resized.save(round_out, "PNG", optimize=True)
-                  print(f"Prepared {out} and {round_out}")
-
-              # Adaptive icon foreground is kept at full resolution; Android
-              # applies the circular/squircle mask for each device launcher.
-              fg = Path("app/src/main/res/drawable-nodpi/ic_launcher_foreground.png")
-              fg.parent.mkdir(parents=True, exist_ok=True)
-              icon.resize((432, 432), Image.Resampling.LANCZOS).save(fg, "PNG", optimize=True)
-              print(f"Prepared {fg}")
-          PY
-          mkdir -p app/src/main/res/mipmap-anydpi-v26
-          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
-          <?xml version="1.0" encoding="utf-8"?>
-          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-              <background android:drawable="@android:color/white" />
-              <foreground android:drawable="@drawable/ic_launcher_foreground" />
-          </adaptive-icon>
-          EOF
-          cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
-      - name: Generate Gradle wrapper
-        run: gradle wrapper --gradle-version 8.7
-      - name: Build APK
-        run: ./gradlew assembleDebug
-      - name: Upload APK
+      - name: Ensure Gradle wrapper is present
+        run: |
+          if [ ! -f gradle/wrapper/gradle-wrapper.jar ]; then
+            gradle wrapper --gradle-version 8.7
+          fi
+          chmod +x ./gradlew
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ColorTap-APK
