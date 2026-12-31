@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#f7f7fb">
+<title>Color Tap</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#202033;background:#f7f7fb}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:18px}
+main{width:min(100%,480px);text-align:center}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.brand{font-size:23px;font-weight:900;letter-spacing:-.8px}
+.pill{background:#fff;border:1px solid #e8e8f0;border-radius:14px;padding:9px 13px;font-weight:800}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.stat{background:#fff;border:1px solid #e9e9f1;border-radius:18px;padding:12px}
+.stat small{display:block;color:#85859a;font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+.stat strong{font-size:25px}
+.panel{background:#fff;border:1px solid #e9e9f1;border-radius:26px;padding:25px 18px;box-shadow:0 12px 35px #25254a0b}
+.hint{color:#77778d;font-size:14px;font-weight:650;margin:2px 0 16px}
+.word{font-size:clamp(42px,12vw,64px);font-weight:950;letter-spacing:1px;margin:8px 0 26px;line-height:1.1}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{height:76px;border:0;border-radius:17px;box-shadow:inset 0 -4px #00000018;touch-action:manipulation}
+.answer:active{transform:scale(.97)}
+.actions{display:flex;gap:10px;margin-top:18px}
+button{font:inherit;cursor:pointer}
+.primary,.reward{border:0;border-radius:15px;padding:14px 18px;font-weight:850}
+.primary{background:#5e35b1;color:white;flex:1}
+.reward{background:#fff1cf;color:#7a4a00}
+.message{min-height:24px;margin:15px 0 0;font-weight:750;color:#68687e}
+.overlay{padding:12px 0 2px}
+.overlay h1{font-size:30px;margin:4px 0 8px}
+.overlay p{color:#77778d;line-height:1.5}
+.hidden{display:none}
+footer{font-size:11px;color:#9999aa;margin-top:16px}
+</style>
+</head>
+<body>
+<main>
+<header><div class="brand">🎨 Color Tap</div><div class="pill">30 SECOND CHALLENGE</div></header>
+<section class="stats">
+ <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+ <div class="stat"><small>Time left</small><strong id="time">30s</strong></div>
+</section>
+<section class="panel">
+ <div id="playing">
+  <p class="hint">Tap the INK COLOR — not the word!</p>
+  <div class="word" id="word">BLUE</div>
+  <div class="answers" id="answers"></div>
+  <div class="message" id="message">Ready? Trust your eyes.</div>
+  <div class="actions"><button class="primary" id="startBtn">Start game</button><button class="reward" id="rewardBtn">＋10 sec</button></div>
+ </div>
+ <div id="finished" class="overlay hidden">
+  <h1>Time's up!</h1><p>Your score is <strong id="finalScore">0</strong>. Ready for another round?</p>
+  <button class="primary" id="againBtn">Play again</button>
+ </div>
+</section>
+<footer>Quick eyes. Fast fingers. Have fun!</footer>
+</main>
+<script>
+const colors=[
+ {name:'RED',hex:'#e53935'},
+ {name:'BLUE',hex:'#1e88e5'},
+ {name:'GREEN',hex:'#43a047'},
+ {name:'YELLOW',hex:'#fdd835'}
+];
+let score=0,time=30,timer=null,running=false,games=0,correctColor=0;
+const $=id=>document.getElementById(id);
+function update(){ $('score').textContent=score; $('time').textContent=time+'s'; }
+function shuffle(items){return [...items].sort(()=>Math.random()-.5);}
+function nextRound(){
+ const wordColor=Math.floor(Math.random()*4);
+ correctColor=Math.floor(Math.random()*4);
+ const word=colors[Math.floor(Math.random()*4)].name;
+ $('word').textContent=word;
+ $('word').style.color=colors[wordColor].hex;
+ $('answers').innerHTML='';
+ shuffle(colors).forEach(c=>{
+  const b=document.createElement('button');
+  b.className='answer';b.style.background=c.hex;
+  b.setAttribute('aria-label',c.name);
+  b.addEventListener('click',()=>choose(colors.findIndex(x=>x.name===c.name)));
+  $('answers').appendChild(b);
+ });
+}
+function choose(index){
+ if(!running)return;
+ if(index===correctColor){score+=10;$('message').textContent='Correct! +10 points';}
+ else{time=Math.max(0,time-3);$('message').textContent='Not quite! −3 seconds';}
+ update();if(time<=0){finish();return;}nextRound();
+}
+function start(){
+ clearInterval(timer);score=0;time=30;running=true;update();
+ $('playing').classList.remove('hidden');$('finished').classList.add('hidden');
+ $('startBtn').textContent='Restart game';$('message').textContent='Go! Match the ink color.';
+ nextRound();
+ timer=setInterval(()=>{time--;update();if(time<=0)finish();},1000);
+}
+function finish(){
+ if(!running)return;running=false;clearInterval(timer);games++;
+ $('finalScore').textContent=score;$('playing').classList.add('hidden');$('finished').classList.remove('hidden');
+ if(games%2===0 && window.Android && Android.showInterstitial)Android.showInterstitial();
+}
+window.onRewardEarned=function(){if(!running)return;time+=10;update();$('message').textContent='Reward earned! +10 seconds';};
+window.onRewardUnavailable=function(){$('message').textContent='Reward ad is not ready yet. Try again shortly.';};
+$('startBtn').addEventListener('click',start);
+$('againBtn').addEventListener('click',start);
+$('rewardBtn').addEventListener('click',()=>{
+ if(!running){$('message').textContent='Start a game to use a reward.';return;}
+ if(window.Android && Android.showRewarded)Android.showRewarded();
+});
+update();
+</script>
+</body>
+</html>
