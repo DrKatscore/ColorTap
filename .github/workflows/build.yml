@@ -56,8 +56,11 @@ jobs:
               }.items():
                   out = Path("app/src/main/res") / density / "ic_launcher.png"
                   out.parent.mkdir(parents=True, exist_ok=True)
-                  icon.resize((size, size), Image.Resampling.LANCZOS).save(out, "PNG", optimize=True)
-                  print(f"Prepared {out}")
+                  resized = icon.resize((size, size), Image.Resampling.LANCZOS)
+                  resized.save(out, "PNG", optimize=True)
+                  round_out = out.with_name("ic_launcher_round.png")
+                  resized.save(round_out, "PNG", optimize=True)
+                  print(f"Prepared {out} and {round_out}")
 
               # Adaptive icon foreground is kept at full resolution; Android
               # applies the circular/squircle mask for each device launcher.
@@ -66,6 +69,15 @@ jobs:
               icon.resize((432, 432), Image.Resampling.LANCZOS).save(fg, "PNG", optimize=True)
               print(f"Prepared {fg}")
           PY
+          mkdir -p app/src/main/res/mipmap-anydpi-v26
+          cat > app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml <<'EOF'
+          <?xml version="1.0" encoding="utf-8"?>
+          <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+              <background android:drawable="@android:color/white" />
+              <foreground android:drawable="@drawable/ic_launcher_foreground" />
+          </adaptive-icon>
+          EOF
+          cp app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
       - name: Set up Gradle
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
