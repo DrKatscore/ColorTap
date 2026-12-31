@@ -45,24 +45,37 @@ function nextRound(){
  const reverse=!!cfg.reverse&&Math.random()<0.4;
  const word=pool[Math.floor(Math.random()*pool.length)];
  const ink=pool[Math.floor(Math.random()*pool.length)];
- // Each question owns its answer. Old buttons/timeouts can never read a later round's answer.
- const round=Object.freeze({id:++roundSequence,answer:reverse?word.name:ink.name,reverse});
- activeRound=round;reverseRound=reverse;
- $('word').textContent=word.name;$('word').style.color=ink.hex;$('word').className='word pop'+(cfg.wiggle?' wobble':'');
- $('hint').textContent=reverse?'REVERSE: Tap the button matching the WORD text.':'Tap the INK COLOR — not what the word says!';
+ // Snapshot every fact needed to judge this exact question. No answer is read from
+ // mutable UI text, a later round, or a shared reverse-mode flag.
+ const round=Object.freeze({
+  id:++roundSequence,
+  word:word.name,
+  ink:ink.name,
+  reverse,
+  answer:reverse?word.name:ink.name
+ });
+ activeRound=round;
+ $('word').textContent=round.word;
+ $('word').style.color=ink.hex;
+ $('word').className='word pop'+(cfg.wiggle?' wobble':'');
+ $('hint').textContent=reverse
+  ?'WORD MODE: tap the button matching the WORD TEXT.'
+  :'INK MODE: tap the color the WORD is printed in.';
+ $('hint').style.color=reverse?'#f6c945':'#c3c0c9';
  $('answers').innerHTML='';
  shuffle(pool).forEach(color=>{
   const button=document.createElement('button');
-  button.className='answer';button.style.background=color.hex;
+  button.className='answer';
+  button.style.backgroundColor=color.hex;
   button.setAttribute('aria-label','Tap '+color.name);
   button.dataset.color=color.name;
-  button.onclick=()=>choose(button.dataset.color,round);
+  button.dataset.round=String(round.id);
+  button.onclick=()=>choose(color.name,round.id);
   $('answers').appendChild(button);
  });
- roundStart=Date.now();
  if(cfg.limit){
   tapTimer=setTimeout(()=>{
-   if(!running||activeRound!==round)return;
+   if(!running||!activeRound||activeRound.id!==round.id)return;
    activeRound=null;
    time=Math.max(0,time-5);
    $('message').textContent='Too slow! −5 seconds';
@@ -72,8 +85,10 @@ function nextRound(){
  }
  update();
 }
-function choose(selectedName,round){
- if(!running||!round||activeRound!==round)return;
+function choose(selectedName,roundId){
+ const round=activeRound;
+ if(!running||!round||round.id!==roundId)return;
+ // Resolve first, so a second tap or a queued callback cannot score this round.
  activeRound=null;
  clearTimeout(tapTimer);
  const cfg=config();
