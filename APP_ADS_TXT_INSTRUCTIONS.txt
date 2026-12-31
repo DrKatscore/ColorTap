@@ -1,0 +1,21 @@
+COLOR TAP — PLAY STORE AND APP-ADS.TXT CHECKLIST
+
+1. APP-ADS.TXT
+Sign in to your AdMob account and open the app-ads.txt setup instructions for your app. Copy the EXACT app-ads.txt line supplied by Google/AdMob. Do not guess or edit the publisher ID or relationship value.
+Publish that exact line in a plain-text file named app-ads.txt at the ROOT of your developer website, for example:
+https://your-developer-domain.example/app-ads.txt
+The file must be publicly reachable without login or redirects that prevent crawlers from reading it. Add/verify the developer website in Play Console and allow AdMob to crawl it.
+
+2. PRIVACY POLICY URL
+Host PRIVACY_POLICY.txt as a public webpage (preferably a readable HTTPS HTML page) and enter its public URL in the Play Console app Privacy Policy field. Replace the contact email placeholder in the policy first.
+
+3. DATA SAFETY
+Complete the Play Console Data safety form accurately for the final app and SDK versions. Disclose data collected/shared by Google Mobile Ads SDK, including advertising/device identifiers and diagnostics as applicable. Review the current Google SDK disclosure guidance; do not claim that no data is collected just because the developer does not receive it directly.
+
+4. TARGET AUDIENCE
+Set the Play Console target audience to 13+ only if that accurately describes the app's intended audience and marketing. Complete the Families/policy declarations honestly. Do not select a target age group that misrepresents the app.
+
+5. PRODUCTION ADS
+Replace the Google sample/test AdMob App ID and banner, interstitial and rewarded unit IDs with your own verified production IDs before publishing. Keep test ads enabled during development. Never click your own live ads.
+
+© 2026 DrKats Core Technologies. All rights reserved.
