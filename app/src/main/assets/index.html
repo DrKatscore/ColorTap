@@ -1,120 +1,52 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#08090d"><title>Color Tap</title>
 <style>
-:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f8fb;background:#08090d;font-synthesis:none}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:14px 14px 10px;background:radial-gradient(ellipse at 50% 0,#25202a 0,#101116 44%,#08090d 100%);display:flex;justify-content:center}
-main{width:min(100%,520px);text-align:center;padding-bottom:8px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 0 12px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:950;font-size:23px;letter-spacing:-.8px}.brand img{width:48px;height:48px;object-fit:contain;border-radius:50%;background:#08090d}
-.smallbtn,.pill{border:1px solid #38343b;background:#17181f;color:#eee;border-radius:13px;padding:9px 12px;font-weight:800}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:10px 0 13px}.stat{background:#17181f;border:1px solid #34313a;border-radius:15px;padding:9px}.stat small{display:block;color:#a8a6af;font-size:10px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.stat strong{font-size:23px}
-.panel{background:linear-gradient(160deg,#202129,#14151b);border:1px solid #393640;border-radius:24px;padding:18px 15px;box-shadow:0 16px 40px #0008}.hint{color:#c3c0c9;font-size:13px;font-weight:700;margin:0 0 12px}.word{font-size:clamp(42px,12vw,66px);font-weight:1000;letter-spacing:1px;margin:12px 0 23px;line-height:1.12;display:inline-block;text-shadow:0 4px 18px #0008}
-.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.answer{height:66px;border:0;border-radius:15px;box-shadow:inset 0 -4px #0003,0 5px 12px #0003;touch-action:manipulation}.answer:active{transform:scale(.96)}
-.actions{display:flex;gap:9px;margin-top:14px}.btn{font:inherit;border:0;border-radius:13px;padding:12px 14px;font-weight:900;cursor:pointer}.primary{background:#e53935;color:white;flex:1}.gold{background:#f6c945;color:#241900}.muted{background:#292a32;color:#fff;border:1px solid #45444d}
-.message{min-height:24px;margin:13px 0 0;color:#ddd;font-weight:800;font-size:13px}.hidden{display:none!important}
-.menu h1{font-size:31px;margin:5px 0}.menu p{color:#c2bec8;line-height:1.45;margin:7px 0 14px}.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0}.level{height:48px;border:1px solid #514a55;border-radius:12px;background:#292a32;color:#fff;font-weight:900}.level.open{background:#e53935;border-color:#e53935}.level.current{outline:3px solid #f6c945;outline-offset:1px}.level:disabled{opacity:.35}.brandline{font-size:12px;color:#bbb;font-weight:800;letter-spacing:1px}.boss{color:#f6c945}.word.pop{animation:pop .18s ease-out}.word.wobble{animation:wobble .35s ease-in-out infinite alternate}.wrong{animation:shake .28s ease-in-out}
-@keyframes pop{from{transform:scale(.75)}to{transform:scale(1)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes wobble{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
-footer{display:flex;justify-content:center;align-items:center;gap:6px;color:#9a969f;font-size:10px;margin:15px 0 3px}footer img{width:20px;height:20px;object-fit:contain;border-radius:50%}
-.splash{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}.splash img{width:100%;height:100%;object-fit:contain}.splash.fade{opacity:0;pointer-events:none}
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#f8f8fb;background:#08090d;font-synthesis:none}*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:12px 13px 8px;background:radial-gradient(ellipse at 50% 0,#29202a,#101116 48%,#08090d 100%);display:flex;justify-content:center}main{width:min(100%,540px);text-align:center;padding-bottom:5px}.top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 7px}.brand{display:flex;align-items:center;gap:9px;font-weight:950;font-size:23px}.brand img{width:45px;height:45px;object-fit:contain}.smallbtn,.btn{border:1px solid #45414b;background:#24242d;color:#fff;border-radius:13px;padding:10px 13px;font-weight:850}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.stat{background:#191a22;border:1px solid #383540;border-radius:14px;padding:7px}.stat small{display:block;color:#aaa6b0;font-size:10px;font-weight:800;letter-spacing:1px}.stat strong{font-size:22px}.panel{background:linear-gradient(160deg,#202129,#14151b);border:1px solid #393640;border-radius:22px;padding:16px 13px;box-shadow:0 14px 36px #0008}.hint{color:#d2ced8;font-size:13px;font-weight:750;margin:0 0 10px}.word{font-size:clamp(40px,12vw,66px);font-weight:1000;letter-spacing:1px;margin:12px 0 22px;line-height:1.12;display:inline-block}.answers{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.answer{height:clamp(56px,10vh,72px);border:0;border-radius:15px;box-shadow:inset 0 -4px #0003,0 5px 12px #0003;touch-action:manipulation}.answer:active{transform:scale(.96)}.actions{display:flex;gap:8px;margin-top:13px}.btn{font:inherit;cursor:pointer}.primary{background:#e53935;border-color:#e53935;color:white;flex:1}.gold{background:#f6c945;border-color:#f6c945;color:#241900}.muted{background:#292a32}.message{min-height:23px;margin:12px 0 0;color:#ddd;font-weight:800;font-size:13px}.hidden{display:none!important}.menu h1{font-size:29px;margin:3px 0}.menu p{color:#c2bec8;line-height:1.42;margin:7px 0 12px;font-size:13px}.levelgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:11px 0}.level{height:43px;border:1px solid #514a55;border-radius:11px;background:#292a32;color:#fff;font-weight:900}.level.open{background:#e53935;border-color:#e53935}.level.current{outline:3px solid #f6c945;outline-offset:1px}.level:disabled{opacity:.38}.brandline{font-size:11px;color:#bbb;font-weight:800;letter-spacing:1px}.boss{color:#f6c945}.word.pop{animation:pop .18s ease-out}.word.wobble{animation:wobble .35s ease-in-out infinite alternate}.wrong{animation:shake .28s ease-in-out}@keyframes pop{from{transform:scale(.75)}to{transform:scale(1)}}@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}@keyframes wobble{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}footer{display:flex;justify-content:center;align-items:center;gap:6px;color:#9a969f;font-size:10px;margin:12px 0 2px}footer img{width:19px;height:19px;object-fit:contain}.splash{position:fixed;inset:0;z-index:99;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}.splash img{width:100%;height:100%;object-fit:contain}.splash.fade{opacity:0;pointer-events:none}.banner{padding:8px;border-radius:12px;background:#2b2520;color:#f6c945;font-weight:850;margin:10px 0}
 </style></head><body>
 <div class="splash" id="splash"><img src="splash.png" alt="DrKats Core Technologies Color Tap"></div>
-<main><header class="top"><div class="brand"><img src="logo.png" alt="CORE logo"><span>Color Tap</span></div><button class="smallbtn" id="soundBtn">♫ Sound ON</button></header>
-<div class="brandline">© 2026 DrKats Core Technologies</div>
-<section class="stats"><div class="stat"><small>Level</small><strong id="levelStat">1/10</strong></div><div class="stat"><small>Score</small><strong id="score">0</strong></div><div class="stat"><small>Time</small><strong id="time">30s</strong></div></section>
+<main><header class="top"><div class="brand"><img src="logo.png" alt="CORE logo"><span>Color Tap</span></div><button class="smallbtn" id="soundBtn">♫ Sound ON</button></header><div class="brandline">DRKATS CORE TECHNOLOGIES</div>
+<div class="stats"><div class="stat"><small>LEVEL</small><strong id="levelStat">1/100</strong></div><div class="stat"><small>SCORE</small><strong id="score">0</strong></div><div class="stat"><small>TIME</small><strong id="time">45s</strong></div></div>
 <section class="panel">
-<div id="menu" class="menu"><h1>COLOR TAP</h1><p>Tap the color of the WORD, not what it says. Trust the ink, not the meaning.</p><div class="levelgrid" id="levelGrid"></div><div class="actions"><button class="btn primary" id="playBtn">Play Level 1</button><button class="btn gold" id="dailyBtn">Daily Reward</button></div><p id="bestLine">Best score: 0</p></div>
-<div id="game" class="hidden"><p class="hint" id="hint">Tap the INK COLOR — not the word!</p><div class="word" id="word">BLUE</div><div class="answers" id="answers"></div><div class="message" id="message">Ready?</div><div class="actions"><button class="btn muted" id="quitBtn">Levels</button><button class="btn gold" id="gameRewardBtn">Watch Ad +10s</button></div></div>
-<div id="result" class="menu hidden"><h1 id="resultTitle">Level cleared!</h1><p id="resultText"></p><div class="actions"><button class="btn primary" id="nextBtn">Next level</button><button class="btn muted" id="levelsBtn">Level select</button></div></div>
-</section>
-<footer><img src="logo.png" alt=""><span>© 2026 DrKats Core Technologies. All rights reserved.</span></footer>
-</main>
+<div id="menu" class="menu"><h1>COLOR TAP</h1><p><b>How to Play</b><br>Tap the COLOR you see, not what the word says.<br>Example: RED in blue = tap BLUE.<br><b>REVERSE</b> red banner: tap what the word SAYS — RED in blue = tap RED.<br>Correct earns points. Wrong costs 3 seconds. Five correct in a row earns +2 seconds. Halfway to target earns +3 seconds.</p><div class="levelgrid" id="levelGrid"></div><div class="actions"><button class="btn primary" id="playBtn">Play Level 1</button></div><p id="bestLine">Best score: 0</p></div>
+<div id="intro" class="menu hidden"><h1 id="introTier">BEGINNER</h1><p id="introText"></p><div class="actions"><button class="btn primary" id="startLevelBtn">Start Level</button><button class="btn muted" id="introLevelsBtn">Level select</button></div></div>
+<div id="game" class="hidden"><div class="banner hidden" id="reverseBanner">REVERSE: TAP WHAT THE WORD SAYS</div><p class="hint" id="hint">Tap the ink color — not the word!</p><div class="word" id="word">BLUE</div><div class="answers" id="answers"></div><div class="message" id="message">Ready?</div><div class="actions"><button class="btn muted" id="quitBtn">Levels</button></div></div>
+<div id="result" class="menu hidden"><h1 id="resultTitle">Level cleared!</h1><p id="resultText"></p><div class="actions"><button class="btn primary" id="nextBtn">Next level</button><button class="btn muted" id="levelsBtn">Level select</button></div><div class="actions"><button class="btn gold hidden" id="rewardBtn">Watch Ad: +10 Seconds and Continue</button></div><p id="rewardStatus"></p></div>
+</section><footer><img src="logo.png" alt=""><span>© 2026 DrKats Core Technologies. All rights reserved.</span></footer></main>
 <script>
+'use strict';
 const COLORS=[{name:'RED',hex:'#e53935'},{name:'BLUE',hex:'#1e88e5'},{name:'GREEN',hex:'#43a047'},{name:'YELLOW',hex:'#fdd835'},{name:'PURPLE',hex:'#8e24aa'},{name:'ORANGE',hex:'#fb8c00'}];
-const LEVELS=[{n:1,c:4,t:30,target:100},{n:2,c:4,t:30,target:100},{n:3,c:5,t:25,target:150},{n:4,c:5,t:25,target:150},{n:5,c:6,t:25,target:200,wiggle:true},{n:6,c:6,t:25,target:200,wiggle:true},{n:7,c:6,t:30,target:250,reverse:true},{n:8,c:6,t:30,target:250,reverse:true},{n:9,c:6,t:30,target:300,reverse:true,limit:2},{n:10,c:6,t:20,target:300,reverse:true,limit:1.5,boss:true,double:true}];
-const $=id=>document.getElementById(id);let level=1,score=0,time=30,running=false,timer=null,tapTimer=null,roundStart=0,correct=0,gameOvers=0,sound=true,ctx=null,reverseRound=false;
-let unlocked=Math.max(1,Number(localStorage.getItem('ct_unlocked')||1)),best=Number(localStorage.getItem('ct_best')||0),lastDaily=localStorage.getItem('ct_daily')||'';
-function beep(freq=500,dur=.08,type='sine'){if(!sound)return;try{ctx=ctx||new(window.AudioContext||window.webkitAudioContext)();const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.12,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+dur);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+dur)}catch(e){}}
-const shuffle=a=>[...a].sort(()=>Math.random()-.5);
-function show(which){['menu','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==which))}
-function config(){return LEVELS[level-1]}
-function update(){ $('levelStat').textContent=level+'/10';$('score').textContent=score;$('time').textContent=(Math.max(0,time*10)/10).toFixed(time%1?1:0)+'s';}
-function renderLevels(){ $('levelGrid').innerHTML='';LEVELS.forEach(l=>{const b=document.createElement('button');b.className='level '+(l.n<=unlocked?'open':'');b.textContent=l.boss?'★10':l.n;b.disabled=l.n>unlocked;b.onclick=()=>{level=l.n;start()};$('levelGrid').appendChild(b)});$('bestLine').textContent='Best score: '+best+'  •  Unlocked: '+unlocked+'/10';$('playBtn').textContent='Play Level '+Math.min(unlocked,10)}
-let activeRound=null,roundSequence=0;
-function nextRound(){
- clearTimeout(tapTimer);
- const cfg=config(),pool=COLORS.slice(0,cfg.c);
- const reverse=!!cfg.reverse&&Math.random()<0.4;
- const word=pool[Math.floor(Math.random()*pool.length)];
- const ink=pool[Math.floor(Math.random()*pool.length)];
- // Snapshot every fact needed to judge this exact question. No answer is read from
- // mutable UI text, a later round, or a shared reverse-mode flag.
- const round=Object.freeze({
-  id:++roundSequence,
-  word:word.name,
-  ink:ink.name,
-  reverse,
-  answer:reverse?word.name:ink.name
- });
- activeRound=round;
- $('word').textContent=round.word;
- $('word').style.color=ink.hex;
- $('word').className='word pop'+(cfg.wiggle?' wobble':'');
- $('hint').textContent=reverse
-  ?'WORD MODE: tap the button matching the WORD TEXT.'
-  :'INK MODE: tap the color the WORD is printed in.';
- $('hint').style.color=reverse?'#f6c945':'#c3c0c9';
- $('answers').innerHTML='';
- shuffle(pool).forEach(color=>{
-  const button=document.createElement('button');
-  button.className='answer';
-  button.style.backgroundColor=color.hex;
-  button.setAttribute('aria-label','Tap '+color.name);
-  button.dataset.color=color.name;
-  button.dataset.round=String(round.id);
-  button.onclick=()=>choose(color.name,round.id);
-  $('answers').appendChild(button);
- });
- if(cfg.limit){
-  tapTimer=setTimeout(()=>{
-   if(!running||!activeRound||activeRound.id!==round.id)return;
-   activeRound=null;
-   time=Math.max(0,time-5);
-   $('message').textContent='Too slow! −5 seconds';
-   beep(180,.18,'sawtooth');update();
-   if(time<=0)finish(false);else nextRound();
-  },cfg.limit*1000);
- }
- update();
-}
-function choose(selectedName,roundId){
- const round=activeRound;
- if(!running||!round||round.id!==roundId)return;
- // Resolve first, so a second tap or a queued callback cannot score this round.
- activeRound=null;
- clearTimeout(tapTimer);
- const cfg=config();
- if(selectedName===round.answer){
-  score+=cfg.double?20:10;
-  $('message').textContent=cfg.double?'BOSS HIT! +20':'Correct! +10';
-  beep(760,.07);beep(980,.08);
-  if(score>=cfg.target){finish(true);return}
- }else{
-  time=Math.max(0,time-3);
-  $('message').textContent='Wrong! −3 seconds';
-  $('word').classList.add('wrong');
-  setTimeout(()=>$('word').classList.remove('wrong'),300);
-  beep(160,.16,'sawtooth');
- }
- update();
- if(time<=0){finish(false);return}
- nextRound();
-}
-function start(){clearInterval(timer);clearTimeout(tapTimer);activeRound=null;score=0;time=config().t;running=true;show('game');$('message').textContent=config().boss?'BOSS LEVEL — DOUBLE POINTS!':'Level '+level+' — reach '+config().target+' points';nextRound();timer=setInterval(()=>{if(!running)return;time=Math.max(0,time-1);if(time<=5&&time>0)beep(420,.04);update();if(time<=0)finish(false)},1000)}
-function finish(won){if(!running)return;running=false;activeRound=null;clearInterval(timer);clearTimeout(tapTimer);if(score>best){best=score;localStorage.setItem('ct_best',best)}if(won){unlocked=Math.max(unlocked,Math.min(10,level+1));localStorage.setItem('ct_unlocked',unlocked);$('resultTitle').textContent=level===10?'BOSS DEFEATED!':'LEVEL '+level+' CLEARED!';$('resultText').textContent='Score: '+score+' / target '+config().target+'. '+(level===10?'You conquered Color Tap!':'Next level unlocked.');$('nextBtn').classList.toggle('hidden',level===10);beep(900,.12);beep(1200,.2);if(window.Android)Android.showInterstitial()}else{gameOvers++;$('resultTitle').textContent='TIME UP!';$('resultText').textContent='You scored '+score+'. Need '+config().target+' to clear Level '+level+'.';$('nextBtn').classList.add('hidden');beep(140,.3,'triangle');if(gameOvers%2===0&&window.Android)Android.showInterstitial()}show('result');renderLevels()}
-function reward(){if(window.Android&&Android.showRewarded){$('message').textContent='Loading reward ad…';Android.showRewarded()}else{$('message').textContent='Reward ads are unavailable.'}}
-window.onRewardEarned=()=>{if(running){time+=10;update();$('message').textContent='Reward earned! +10 seconds';beep(880,.12)}else{score+=50;best=Math.max(best,score);localStorage.setItem('ct_best',best);$('resultText').textContent+=' Daily reward: +50 bonus points!';$('bestLine').textContent='Best score: '+best;beep(880,.12)}};
-window.onRewardUnavailable=()=>{if(running)$('message').textContent='Ad not ready. Please try again shortly.'};
-$('playBtn').onclick=()=>{level=Math.min(unlocked,10);start()};$('quitBtn').onclick=()=>{running=false;activeRound=null;clearInterval(timer);clearTimeout(tapTimer);show('menu');renderLevels()};$('levelsBtn').onclick=()=>{show('menu');renderLevels()};$('nextBtn').onclick=()=>{level=Math.min(10,level+1);start()};$('gameRewardBtn').onclick=reward;
-$('dailyBtn').onclick=()=>{const today=new Date().toISOString().slice(0,10);if(lastDaily===today){$('bestLine').textContent='Daily reward already claimed. Come back tomorrow!';return}lastDaily=today;localStorage.setItem('ct_daily',today);reward()};
-$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫ Sound ON':'♫ Sound OFF';if(sound)beep(600,.07)};
+function makeLevel(n){let tier,c,t,target,shake=0,reverse=0,limit=0,points=10,special='';
+if(n<=10){tier='Beginner';c=4;t=45;target=80+n*10}
+else if(n<=20){tier='Easy';c=5;t=42;target=150+(n-10)*10}
+else if(n<=30){tier='Medium';c=6;t=40;target=220+(n-20)*10;shake=5}
+else if(n<=40){tier='Hard Reverse';c=6;t=42;target=280+(n-30)*10;shake=6;reverse=.3}
+else if(n<=50){tier='Expert';c=6;t=40;target=340+(n-40)*10;shake=7;reverse=.35;limit=3000}
+else if(n<=60){tier='Master';c=6;t=38;target=400+(n-50)*10;shake=9;reverse=.4;limit=2700}
+else if(n<=70){tier='Pro';c=6;t=36;target=460+(n-60)*10;shake=10;reverse=.45;limit=2400;points=15}
+else if(n<=80){tier='Legend';c=6;t=35;target=540+(n-70)*10;shake=12;reverse=.5;limit=2100;points=15}
+else if(n<=90){tier='Insane';c=6;t=34;target=620+(n-80)*10;shake=14;reverse=.5;limit=1900;points=20}
+else if(n<=99){tier='Nightmare';c=6;t=32;target=720+(n-90)*10;shake=16;reverse=.55;limit=1700;points=20}
+else{tier='Final Boss';c=6;t=45;target=1000;shake=18;reverse=.6;limit=1600;points=25}
+const intros={1:'Welcome! Learn to trust the ink color.',11:'Five colors enter the challenge. Stay focused.',21:'All six colors are active and the word begins to shake.',31:'Reverse mode begins: follow the red REVERSE banner.',41:'Expert mode adds a strict 3-second tap limit.',51:'Master mode: faster decisions and more reverse rounds.',71:'Legend mode: half of rounds may be reversed.',91:'Nightmare mode: very short reaction windows.',100:'FINAL BOSS: 45 seconds, 1,000 points, and the toughest rules.'};
+if(intros[n])special=intros[n];return{n,tier,c,t,target,shake,reverse,limit,points,special}}
+const LEVELS=Array.from({length:100},(_,i)=>makeLevel(i+1));
+const $=id=>document.getElementById(id);const shuffle=a=>{let b=[...a];for(let i=b.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+let level=1,score=0,time=45,running=false,timer=null,tapTimer=null,roundSeq=0,activeRound=null,streak=0,halfwayAwarded=false,gameOvers=0,sound=true,audio=null,lastInterstitial=0,continueAfterReward=false;
+let unlocked=Math.max(1,Math.min(100,Number(localStorage.getItem('ct_unlocked')||1))),best=Number(localStorage.getItem('ct_best')||0)),page=0;
+function beep(freq=500,dur=.075,type='sine'){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(.1,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+dur);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+dur)}catch(e){}}
+function show(which){['menu','intro','game','result'].forEach(x=>$(x).classList.toggle('hidden',x!==which))}
+function cfg(){return LEVELS[level-1]}
+function update(){ $('levelStat').textContent=level+'/100';$('score').textContent=score;$('time').textContent=Math.ceil(Math.max(0,time))+'s'}
+function renderLevels(){const grid=$('levelGrid');grid.innerHTML='';const start=page*20+1;for(let n=start;n<=Math.min(100,start+19);n++){const b=document.createElement('button');b.className='level'+(n<=unlocked?' open':'')+(n===level?' current':'');b.textContent=n<=unlocked?String(n):'🔒';b.disabled=n>unlocked;b.onclick=()=>showIntro(n);grid.appendChild(b)}let controls=document.createElement('div');controls.className='actions';controls.style.gridColumn='1/-1';const prev=document.createElement('button');prev.className='btn muted';prev.textContent='Prev 20';prev.disabled=page===0;prev.onclick=()=>{page--;renderLevels()};const next=document.createElement('button');next.className='btn muted';next.textContent='Next 20';next.disabled=page===4;next.onclick=()=>{page++;renderLevels()};controls.append(prev,next);grid.append(controls);$('bestLine').textContent='Best score: '+best+'  •  Unlocked: '+unlocked+'/100';$('playBtn').textContent='Play Level '+Math.min(unlocked,100)}
+function showIntro(n){level=n;const c=cfg();$('introTier').textContent=c.tier.toUpperCase();$('introText').textContent='Level '+n+'/100  •  Target: '+c.target+' points  •  Time: '+c.t+' seconds  •  '+c.c+' colors'+(c.limit?'  •  Tap limit: '+(c.limit/1000).toFixed(1)+'s':'')+(c.special?'\n\n'+c.special:'');show('intro');update()}
+function showInterstitialAd(){const now=Date.now();if(level<=2||now-lastInterstitial<90000||!window.Android||typeof Android.showInterstitial!=='function')return;lastInterstitial=now;Android.showInterstitial()}
+function nextRound(){clearTimeout(tapTimer);const c=cfg(),pool=COLORS.slice(0,c.c);let word=pool[Math.floor(Math.random()*pool.length)],ink=pool[Math.floor(Math.random()*pool.length)];while(ink.name===word.name)ink=pool[Math.floor(Math.random()*pool.length)];const reverse=Math.random()<c.reverse;const round=Object.freeze({id:++roundSeq,word:word.name,ink:ink.name,inkHex:ink.hex,reverse,answer:reverse?word.name:ink.name});activeRound=round;$('reverseBanner').classList.toggle('hidden',!reverse);$('hint').textContent=reverse?'REVERSE: tap the color named by the WORD.':'Tap the color of the INK — ignore the word.';$('hint').style.color=reverse?'#f6c945':'#d2ced8';$('word').textContent=word.name;$('word').style.color=ink.hex;$('word').className='word pop'+(c.shake?' wobble':'');$('answers').innerHTML='';shuffle(pool).forEach(color=>{const b=document.createElement('button');b.className='answer';b.style.backgroundColor=color.hex;b.setAttribute('aria-label','Tap '+color.name);b.onclick=()=>choose(color.name,round.id);$('answers').append(b)});if(c.limit)tapTimer=setTimeout(()=>{if(!running||!activeRound||activeRound.id!==round.id)return;activeRound=null;streak=0;time=Math.max(0,time-5);$('message').textContent='Too slow! −5 seconds';beep(160,.15,'sawtooth');update();if(time<=0)finish(false);else nextRound()},c.limit);update()}
+function choose(name,id){const r=activeRound;if(!running||!r||r.id!==id)return;activeRound=null;clearTimeout(tapTimer);const c=cfg();if(name===r.answer){score+=c.points;streak++;$('message').textContent='Correct! +'+c.points;beep(760,.06);if(streak>0&&streak%5===0){time+=2;$('message').textContent+=' • 5 streak: +2 seconds!';beep(980,.1)}if(!halfwayAwarded&&score>=c.target/2){halfwayAwarded=true;time+=3;$('message').textContent+=' • Halfway bonus: +3 seconds!';beep(1050,.12)}if(score>=c.target){finish(true);return}}else{streak=0;time=Math.max(0,time-3);$('message').textContent='Wrong! −3 seconds';$('word').classList.add('wrong');setTimeout(()=>$('word').classList.remove('wrong'),300);beep(150,.16,'sawtooth')}update();if(time<=0){finish(false);return}nextRound()}
+function start(){clearInterval(timer);clearTimeout(tapTimer);activeRound=null;score=0;time=cfg().t;streak=0;halfwayAwarded=false;running=true;show('game');$('message').textContent=cfg().tier+' — reach '+cfg().target+' points';nextRound();timer=setInterval(()=>{if(!running)return;time=Math.max(0,time-1);if(time<=5&&time>0)beep(420,.045);update();if(time<=0)finish(false)},1000)}
+function finish(won){if(!running)return;running=false;activeRound=null;clearInterval(timer);clearTimeout(tapTimer);if(score>best){best=score;localStorage.setItem('ct_best',String(best))}if(won){unlocked=Math.max(unlocked,Math.min(100,level+1));localStorage.setItem('ct_unlocked',String(unlocked));$('resultTitle').textContent=level===100?'FINAL BOSS DEFEATED!':'LEVEL '+level+' CLEARED!';$('resultText').textContent='Score: '+score+' / target '+cfg().target+'. '+(level===100?'You conquered Color Tap!':'Level '+(level+1)+' unlocked.');$('nextBtn').classList.toggle('hidden',level===100);$('rewardBtn').classList.add('hidden');beep(900,.12);beep(1200,.2);showInterstitialAd()}else{gameOvers++;$('resultTitle').textContent='TIME UP!';$('resultText').textContent='You scored '+score+'. Need '+cfg().target+' to clear Level '+level+'.';$('nextBtn').classList.add('hidden');$('rewardBtn').classList.remove('hidden');$('rewardStatus').textContent='Optional rewarded ad. You receive +10 seconds only after Google confirms the reward.';beep(140,.3,'triangle');showInterstitialAd()}show('result');renderLevels()}
+function reward(){if(!window.Android||typeof Android.showRewarded!=='function'){$('rewardStatus').textContent='Reward ads are unavailable right now.';return}$('rewardStatus').textContent='Loading optional reward ad…';$('rewardBtn').disabled=true;continueAfterReward=!running;Android.showRewarded()}
+window.onRewardEarned=()=>{time+=10;running=true;continueAfterReward=false;show('game');$('message').textContent='Reward earned! +10 seconds. Continue the same level.';$('rewardBtn').disabled=false;nextRound();clearInterval(timer);timer=setInterval(()=>{if(!running)return;time=Math.max(0,time-1);if(time<=5&&time>0)beep(420,.04);update();if(time<=0)finish(false)},1000);update();beep(880,.12)};
+window.onRewardUnavailable=()=>{$('rewardBtn').disabled=false;$('rewardStatus').textContent='Ad is not ready. Your score and level are unchanged; try again later.'};
+$('playBtn').onclick=()=>showIntro(Math.min(unlocked,100));$('startLevelBtn').onclick=start;$('introLevelsBtn').onclick=()=>{show('menu');renderLevels()};$('quitBtn').onclick=()=>{running=false;activeRound=null;clearInterval(timer);clearTimeout(tapTimer);show('menu');renderLevels()};$('levelsBtn').onclick=()=>{show('menu');renderLevels()};$('nextBtn').onclick=()=>showIntro(Math.min(100,level+1));$('rewardBtn').onclick=reward;$('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent=sound?'♫ Sound ON':'♫ Sound OFF';if(sound)beep(600,.07)};
 renderLevels();update();setTimeout(()=>{$('splash').classList.add('fade');setTimeout(()=>$('splash').remove(),600)},2200);
 </script></body></html>
