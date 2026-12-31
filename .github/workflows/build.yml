@@ -18,6 +18,27 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Prepare branding images
+        run: |
+          python -m pip install --user Pillow
+          python - <<'PY'
+          from PIL import Image
+          from pathlib import Path
+          files = {
+              "logo.png.jpg": "app/src/main/assets/logo.png",
+              "IMG-20261231-WA6156.jpg": "app/src/main/assets/splash.png",
+              "IMG-20261231-WA9483.jpg": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          }
+          for source, destination in files.items():
+              src = Path(source)
+              if not src.is_file():
+                  raise SystemExit(f"Missing uploaded branding image: {source}")
+              dst = Path(destination)
+              dst.parent.mkdir(parents=True, exist_ok=True)
+              with Image.open(src) as im:
+                  im.convert("RGBA").save(dst, format="PNG", optimize=True)
+              print(f"Prepared {destination}")
+          PY
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
