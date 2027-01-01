@@ -15,20 +15,39 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-      - name: Prepare original branding assets as PNG
+      - name: Prepare branding assets and all launcher icon densities
         run: |
           python -m pip install --user Pillow
           python - <<'PY'
-          from PIL import Image
+          from PIL import Image, ImageOps
           from pathlib import Path
-          sources = {"logo.png.jpg": "app/src/main/assets/logo.png", "IMG-20261231-WA6156.jpg": "app/src/main/assets/splash.png", "IMG-20261231-WA9483.jpg": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"}
+
+          sources = {
+              "logo.png.jpg": "app/src/main/assets/logo.png",
+              "IMG-20261231-WA6156.jpg": "app/src/main/assets/splash.png",
+              "IMG-20261231-WA9483.jpg": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+          }
           for source, target in sources.items():
               src = Path(source)
-              if not src.is_file(): raise SystemExit(f"Required original image is missing: {source}")
+              if not src.is_file():
+                  raise SystemExit(f"Required original image is missing: {source}")
               dst = Path(target)
               dst.parent.mkdir(parents=True, exist_ok=True)
-              with Image.open(src) as image: image.convert("RGBA").save(dst, "PNG", optimize=True)
-              print(f"Prepared {target} from {source} without redesigning it")
+              with Image.open(src) as image:
+                  image.convert("RGBA").save(dst, "PNG", optimize=True)
+              print(f"Prepared {target}")
+
+          icon_source = Path("app/src/main/res/mipmap-xxxhdpi/ic_launcher.png")
+          sizes = {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}
+          with Image.open(icon_source) as image:
+              icon = image.convert("RGBA")
+              for density, size in sizes.items():
+                  folder = Path(f"app/src/main/res/mipmap-{density}")
+                  folder.mkdir(parents=True, exist_ok=True)
+                  resized = ImageOps.fit(icon, (size, size), method=Image.Resampling.LANCZOS)
+                  resized.save(folder / "ic_launcher.png", "PNG", optimize=True)
+                  resized.save(folder / "ic_launcher_round.png", "PNG", optimize=True)
+                  print(f"Generated standard and round launcher icons: {density}")
           PY
       - name: Set up Java 17
         uses: actions/setup-java@v4
@@ -46,7 +65,17 @@ jobs:
           fi
           chmod +x ./gradlew
       - name: Build debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        run: ./gradlew --no-daemon clean assembleDebug
+      - name: Verify packaged game and launcher assets
+        run: |
+          test -f app/src/main/assets/index.html
+          test -f app/src/main/assets/logo.png
+          test -f app/src/main/assets/splash.png
+          for density in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            test -f "app/src/main/res/mipmap-$density/ic_launcher.png"
+            test -f "app/src/main/res/mipmap-$density/ic_launcher_round.png"
+          done
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -E 'assets/(index.html|logo.png|splash.png)|mipmap.*/ic_launcher(_round)?.png'
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
