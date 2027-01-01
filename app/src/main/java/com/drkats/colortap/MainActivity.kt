@@ -3,11 +3,13 @@ package com.drkats.colortap
 import android.annotation.SuppressLint
 import android.app.Activity
 import android.os.Bundle
+import android.view.ViewGroup
+import android.widget.LinearLayout
 import android.webkit.JavascriptInterface
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import android.widget.Toast
 import com.google.android.gms.ads.AdRequest
+import com.google.android.gms.ads.AdSize
 import com.google.android.gms.ads.AdView
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
@@ -22,47 +24,66 @@ import com.google.android.ump.UserMessagingPlatform
 import java.util.concurrent.atomic.AtomicBoolean
 
 class MainActivity : Activity() {
+    private lateinit var rootLayout: LinearLayout
     private lateinit var gameWebView: WebView
-    private lateinit var adView: AdView
+    private var adView: AdView? = null
     private lateinit var consentInformation: ConsentInformation
     private var interstitialAd: InterstitialAd? = null
     private var rewardedAd: RewardedAd? = null
     private val adsInitializationStarted = AtomicBoolean(false)
-    private var adsCanLoad = false
+    @Volatile private var adsCanLoad = false
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        gameWebView = findViewById(R.id.gameWebView)
-        adView = findViewById(R.id.adView)
-        gameWebView.settings.javaScriptEnabled = true
-        gameWebView.settings.domStorageEnabled = true
-        gameWebView.settings.allowFileAccess = true
-        gameWebView.settings.allowContentAccess = false
-        gameWebView.webChromeClient = WebChromeClient()
-        gameWebView.addJavascriptInterface(GameAdBridge(), "Android")
+        rootLayout = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(android.graphics.Color.rgb(8, 9, 13))
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
+            )
+        }
+        gameWebView = WebView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f
+            )
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.allowFileAccess = true
+            settings.allowContentAccess = false
+            webChromeClient = WebChromeClient()
+            addJavascriptInterface(GameAdBridge(), "Android")
+        }
+        rootLayout.addView(gameWebView)
+        setContentView(rootLayout)
         gameWebView.loadUrl("file:///android_asset/index.html")
-        requestConsentAndInitializeAds()
+        // Ads are deliberately isolated from screen creation. An ad SDK failure
+        // must never prevent the game WebView from launching.
+        try {
+            requestConsentAndInitializeAds()
+        } catch (_: Exception) {
+            adsCanLoad = false
+        }
     }
 
     private fun requestConsentAndInitializeAds() {
         consentInformation = UserMessagingPlatform.getConsentInformation(this)
         val params = ConsentRequestParameters.Builder().build()
         consentInformation.requestConsentInfoUpdate(
-            this,
-            params,
+            this, params,
             {
-                UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                if (isFinishing || isDestroyed) return@requestConsentInfoUpdate
+                try {
+                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(this) {
+                        initializeAdsIfAllowed()
+                    }
+                } catch (_: Exception) {
                     initializeAdsIfAllowed()
                 }
             },
-            {
-                // Respect the SDK's current consent state even if the update request fails.
-                initializeAdsIfAllowed()
-            }
+            { initializeAdsIfAllowed() }
         )
-        // The SDK may already have a valid consent state from an earlier session.
         initializeAdsIfAllowed()
     }
 
@@ -70,18 +91,40 @@ class MainActivity : Activity() {
         if (!::consentInformation.isInitialized || !consentInformation.canRequestAds()) return
         if (!adsInitializationStarted.compareAndSet(false, true)) return
         adsCanLoad = true
-        MobileAds.initialize(this) {
-            runOnUiThread {
-                adView.adUnitId = BuildConfig.BANNER_AD_UNIT
-                adView.loadAd(AdRequest.Builder().build())
-                loadInterstitial()
-                loadRewarded()
+        try {
+            MobileAds.initialize(this) {
+                runOnUiThread {
+                    if (isFinishing || isDestroyed) return@runOnUiThread
+                    try {
+                        attachBannerSafely()
+                        loadInterstitial()
+                        loadRewarded()
+                    } catch (_: Exception) {
+                        // Keep the game running if an ad view cannot be created.
+                    }
+                }
             }
+        } catch (_: Exception) {
+            adsCanLoad = false
         }
     }
 
+    private fun attachBannerSafely() {
+        if (adView != null || isFinishing || isDestroyed) return
+        val banner = AdView(this)
+        banner.setAdSize(AdSize.BANNER)
+        banner.adUnitId = BuildConfig.BANNER_AD_UNIT
+        banner.layoutParams = LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.MATCH_PARENT,
+            ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        adView = banner
+        rootLayout.addView(banner)
+        banner.loadAd(AdRequest.Builder().build())
+    }
+
     private fun loadInterstitial() {
-        if (!adsCanLoad) return
+        if (!adsCanLoad || isFinishing || isDestroyed) return
         InterstitialAd.load(this, BuildConfig.INTERSTITIAL_AD_UNIT, AdRequest.Builder().build(),
             object : InterstitialAdLoadCallback() {
                 override fun onAdLoaded(ad: InterstitialAd) { interstitialAd = ad }
@@ -90,7 +133,7 @@ class MainActivity : Activity() {
     }
 
     private fun loadRewarded() {
-        if (!adsCanLoad) return
+        if (!adsCanLoad || isFinishing || isDestroyed) return
         RewardedAd.load(this, BuildConfig.REWARDED_AD_UNIT, AdRequest.Builder().build(),
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) { rewardedAd = ad }
@@ -138,11 +181,24 @@ class MainActivity : Activity() {
         }
     }
 
-    override fun onResume() { super.onResume(); if (::adView.isInitialized) adView.resume() }
-    override fun onPause() { if (::adView.isInitialized) adView.pause(); super.onPause() }
+    override fun onResume() {
+        super.onResume()
+        adView?.resume()
+    }
+
+    override fun onPause() {
+        adView?.pause()
+        super.onPause()
+    }
+
     override fun onDestroy() {
-        if (::adView.isInitialized) adView.destroy()
-        if (::gameWebView.isInitialized) gameWebView.destroy()
+        adView?.destroy()
+        adView = null
+        if (::gameWebView.isInitialized) {
+            gameWebView.removeJavascriptInterface("Android")
+            gameWebView.stopLoading()
+            gameWebView.destroy()
+        }
         super.onDestroy()
     }
 }
